@@ -1,0 +1,12 @@
+[
+    {
+        "employeeID": 1,
+	    "employeeName": "John",
+	    "employeeStatus": "I"
+    },
+    {
+        "employeeID": 2,
+	    "employeeName": "Marc",
+	    "employeeStatus": "I"
+    }
+]

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="f5983aa4-2eb9-4964-849d-48b707c946fd" basePath="emp-sapi" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="25706e00-44fb-4889-8d2e-7fe1468cbafa" >
+		<db:generic-connection url="jdbc:postgresql://localhost:5432/ma_base" driverClassName="org.postgresql.Driver" />
+	</db:config>
+	<flow name="mule-emp-sapiFlow" doc:id="6152aa83-5f1d-45f2-9bc7-f4234c9a8ad1" >
+		<http:listener doc:name="Create Employee Listener" doc:id="74424ad9-e096-4118-a065-69313c29abd7" config-ref="HTTP_Listener_config" path="create-employee"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="051f4f61-0475-4c19-93b8-5e682f59b8a7" message="The create flow has started"/>
+		<db:insert doc:name="Insert Employee" doc:id="7cbff98b-dc39-4bbd-b75e-8108fd9b2f0f" config-ref="Database_Config">
+			<db:sql ><![CDATA[insert into emp(emp_id,emp_name,emp_status) values (:empId,:empName,:empStatus);]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	empId: payload.employeeID,
+	empName: payload.employeeName,
+	empStatus: payload.employeeStatus
+}]]]></db:input-parameters>
+		</db:insert>
+		<logger level="INFO" doc:name="Show Database Output" doc:id="43db6080-5517-4847-af39-934085899692" message="#[payload]"/>
+		<ee:transform doc:name="Set Respose" doc:id="159a5b8b-b88a-43af-907f-cb41d87edce2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: 200,
+	message: "Success"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="e631856b-13a2-431f-9abc-7fedd19fffbf" message="The create flow has ended."/>
+	</flow>
+</mule>

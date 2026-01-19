@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="get-employeesFlow" doc:id="643b86f5-6455-4e43-b2b8-6bc8a3fd54cc" >
+		<http:listener doc:name="Get Employees Listener" doc:id="7df1a30b-e0df-4efd-9ca6-1eda85d96ea4" config-ref="HTTP_Listener_config" path="get-employees"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="7a80c626-2c57-45f3-839d-5d72546ca5ff" message="The GET employees flow has started."/>
+		<db:select doc:name="GET Employees" doc:id="99d8ba4c-edc1-49e7-8583-190f0eac2b34" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from emp]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Set Response" doc:id="e6ba0d02-87d6-4b18-9d26-38dd7cdb2da5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map ( payload01 , indexOfPayload01 ) -> {
+	employeeID: payload01.emp_id default 0,
+	employeeName: payload01.emp_name default "",
+	employeeStatus: payload01.emp_status default ""
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="9a96937d-ef14-4e0f-b9f6-a2d2ff779281" message="Completed flow Get Employees."/>
+	</flow>
+</mule>

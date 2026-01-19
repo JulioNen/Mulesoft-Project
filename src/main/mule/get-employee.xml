@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="get-employeeFlow" doc:id="f112e322-7901-4578-ac2a-e894308295d8" >
+		<http:listener doc:name="Get Employee Listener" doc:id="d5ef0395-4432-496e-baea-d1405035857a" config-ref="HTTP_Listener_config" path="get-employee" allowedMethods="GET"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="12155c6c-e099-4ea1-93a1-d998f954571f" message="The get employee flow has started."/>
+		<set-variable value="#[attributes.queryParams.employeeID]" doc:name="Set Variable employeeID" doc:id="bceb57ee-3c99-46bb-8cc6-859f8d070172" variableName="employeeID"/>
+		<db:select doc:name="GET Employee" doc:id="9d7d7a31-5e54-43cc-97cf-ca94d8b6bf91" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from emp where emp_id=:empId]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	empId: vars.employeeID
+}]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="Set Response Payload" doc:id="e24285b9-ff44-4c0a-a07f-d24f5d3f97a0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	employeeID: payload[0].emp_id,
+	employeeName: payload[0].emp_name,
+	employeeStatus: payload[0].emp_status
+	
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="cfb838b5-7118-41ba-956b-bb9c7e52089b" message="Completed flow Get Employee."/>
+	</flow>
+</mule>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+	<flow name="delete-employeeFlow" doc:id="d76e2471-3308-4e66-991e-7b55f1942747" >
+		<http:listener doc:name="DELETE Employee Listener" doc:id="10453de4-ed68-490b-b48d-b2982ca8d1aa" config-ref="HTTP_Listener_config" path="delete-employee/{employeeID}/{employeeName}" allowedMethods="DELETE"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="8772d7dd-ceb5-4fd9-9c63-1e0980585027" message="The DELETE flow started."/>
+		<ee:transform doc:name="Retrieve uri Params" doc:id="831d300b-944c-4b36-a8c0-d5df98fc103c">
+			<ee:message>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="employeeID" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.uriParams.employeeID]]></ee:set-variable>
+				<ee:set-variable variableName="employeeName" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.uriParams.employeeName]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<db:stored-procedure doc:name="Call Delete Stored procedure" doc:id="624cffe8-2117-4b68-8f9d-6b5ee1ba598f" config-ref="Database_Config">
+			<db:sql ><![CDATA[CALL delete_employee(:empID, :empName)]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	empID: vars.employeeID,
+	empName: vars.employeeName
+}]]]></db:input-parameters>
+		</db:stored-procedure>
+		<ee:transform doc:name="Set Response" doc:id="54e98371-c920-466f-9dbd-9479af89df01" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: 200,
+	message: "Success"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="37b08f31-8379-4e78-9959-d7491e05d2bd" message="The flow delete employee has ended."/>
+	</flow>
+</mule>
